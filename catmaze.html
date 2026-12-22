@@ -79,6 +79,7 @@ canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch
 </style>
 <style>.cf-suggest{display:inline-block;margin:12px 4px 4px;padding:7px 13px;border:2px solid #422746;border-radius:30px;background:#fff36f;color:#422746!important;font:800 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;text-decoration:none!important;text-transform:none;box-shadow:2px 3px 0 #422746;animation:cfwob 2.6s ease-in-out infinite;white-space:nowrap}.cf-suggest:hover,.cf-suggest:focus-visible{animation-duration:.45s}@keyframes cfwob{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}@media(prefers-reduced-motion:reduce){.cf-suggest{animation:none}}</style>
 <style>.cf-home{display:inline-block;margin:0;padding:7px 14px;border:2px solid #422746;border-radius:30px;background:#fffaf1;color:#422746!important;font:800 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.02em;text-decoration:none;box-shadow:2px 3px 0 #422746}.cf-home:hover{background:#fff36f}.cf-homebar{padding:10px 14px 4px;text-align:left;position:relative;z-index:30}.cf-homebar.bottom{text-align:center;padding:18px 14px 26px}</style>
+<style>.cf-more{position:relative;z-index:2;box-sizing:border-box;width:100%;max-width:960px;margin:0 auto;padding:22px 14px 4px;text-align:center;font:800 13px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;text-transform:none}.cf-more b{display:inline-block;margin:0 0 12px;padding:4px 12px;border-radius:8px;background:#422746;color:#fff36f;font-weight:800;transform:rotate(-1.5deg)}.cf-more div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.cf-more div a{display:inline-block;padding:10px 14px;border:2px solid #422746;border-radius:14px;color:#422746!important;font-style:normal;text-decoration:none!important;white-space:nowrap;box-shadow:2px 3px 0 #422746}.cf-more div a:hover,.cf-more div a:focus-visible{transform:translate(-1px,-2px) rotate(-1deg);box-shadow:4px 6px 0 #422746}</style>
 </head>
 <body>
 <main class="game" id="game">
@@ -104,10 +105,11 @@ canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch
 </main>
 <footer class="below">
   <p id="record"></p>
-  <p>Cats you find in <a href="pizzapizzacat.html">Pizza Pizza Cat</a> wander into this maze. Those cats are by <strong>LinaBubble</strong>.</p>
+  <p>Cats you find in <a href="pizzapizzacat.html">Pizza Pizza Cat</a> wander into this maze. They also settle their differences in <a href="catbox.html">Cat Box</a>. Those cats are by <strong>LinaBubble</strong>.</p>
   <p>Nobody remembers planting this. No hedges were consulted.</p>
   <a class="cf-suggest" href="suggestionbox.html">💡 Suggest things. We dare you.</a>
 </footer>
+<div class="cf-more" role="navigation" aria-label="More from Comical Floof"><b>More nonsense, right this way</b><div><a href="catbox.html" style="background:#ffe4ea">🥊 Cat Box</a><a href="pizzapizzacat.html" style="background:#fff0cc">🍕 Pizza Pizza Cat</a><a href="whatthestreet.html" style="background:#dff4ff">🗺️ What the Street</a><a href="asscii.html" style="background:#efe6ff">🎭 ASScii</a><a href="quietseasoning.html" style="background:#e6f8ea">🧂 Quiet Seasoning</a><a href="suggestionbox.html" style="background:#e9f7ff">💡 Suggestion Box</a></div></div>
 <div class="cf-homebar bottom"><a class="cf-home" href="index.html">← Back to Comical Floof</a></div>
 <script>
 (()=>{'use strict';
@@ -596,7 +598,7 @@ function partySVG(){
 function finish(){
   phase='won';const cats=G.crew.length*CAT_POINTS,score=running()+cats;total+=score;bank=total;best=Math.max(best,total);reached=level+1;remember();noise('win');hud();
   const line=(a,b,c)=>'<div'+(c?' class="sum"':'')+'><dt>'+a+'</dt><dd>'+b+'</dd></div>';
-  openPanel('<h2 id="pTitle">'+pick(['YOU ARE IN A BOX','OUT! SORT OF','FREEDOM, BUT BOXY','THE BOX HAS YOU'])+'</h2>'+partySVG()+'<dl class="rows">'+line(plural(G.got,'coin'),signed(G.got*COIN_POINTS))+line(plural(G.moves,'move'),signed(G.moves*MOVE_POINTS))+line(plural(G.crew.length,'cat')+', '+CAT_POINTS+' each',signed(cats))+line('Level '+level+' score',plain(score),true)+line('Total so far',plain(total))+'</dl><button class="go" type="button" id="go">Enter a worse maze (level '+(level+1)+')</button>','go');
+  openPanel('<h2 id="pTitle">'+pick(['YOU ARE IN A BOX','OUT! SORT OF','FREEDOM, BUT BOXY','THE BOX HAS YOU'])+'</h2>'+partySVG()+'<dl class="rows">'+line(plural(G.got,'coin'),signed(G.got*COIN_POINTS))+line(plural(G.moves,'move'),signed(G.moves*MOVE_POINTS))+line(plural(G.crew.length,'cat')+', '+CAT_POINTS+' each',signed(cats))+line('Level '+level+' score',plain(score),true)+line('Total so far',plain(total))+'</dl><button class="go" type="button" id="go">Enter a worse maze (level '+(level+1)+')</button><p>Had enough hedges? <a href="catbox.html">Make cats box</a>, <a href="pizzapizzacat.html">find more cats</a> or <a href="index.html">go home</a>.</p>','go');
   $('say').textContent='You escaped level '+level+' with a score of '+score+'.';$('go').onclick=()=>begin(level+1,true);
 }
 
