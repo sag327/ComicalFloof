@@ -42,8 +42,8 @@ canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch
 .tool:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
 .tool .fuse{position:absolute;left:0;bottom:0;height:7px;width:0;background:#c3213f}
 .tool kbd{margin-left:auto;font:800 13px/1 inherit;font-family:inherit;border:2px solid var(--ink);border-radius:6px;padding:4px 7px;opacity:.75}
-.pad{display:none;grid-template-columns:58px 58px;gap:6px}
-.pad button{width:58px;height:52px;border:0;border-radius:12px;background:#dfe8ee;color:var(--ink);box-shadow:0 4px 0 var(--ink);display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad{display:none;grid-template-columns:repeat(3,54px);gap:6px}.pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-column:1}
+.pad button{width:54px;height:52px;border:0;border-radius:12px;background:#dfe8ee;color:var(--ink);box-shadow:0 4px 0 var(--ink);display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
 .pad button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink);background:var(--sun)}
 .pad svg{width:26px;height:26px}
 .sound{border:0;border-radius:10px;min-height:44px;padding:0 15px;background:#dfe8ee;color:var(--ink);font-size:14px;font-weight:900;white-space:nowrap}
@@ -74,7 +74,7 @@ canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch
  .top{left:16px;right:14px;top:6px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center}.title{order:3;width:100%;font-size:40px;margin:0}.title br{display:none}
  .hud{left:14px;right:14px;top:98px;width:auto;transform:none;padding:7px 14px 8px;display:flex;align-items:center;gap:16px}.hud-top{display:block;flex:none}.hud-top b{display:block;font-size:19px}.hud-top span{font-size:13px}.nums{flex:1;margin:0;text-align:center;font-size:13px}.nums b{font-size:21px}}
 @media(max-height:640px) and (min-width:761px){.game{min-height:360px}.title{font-size:34px}.title br{display:none}.hud{padding:7px 16px 8px;top:10px;transform:none}.nums{margin-top:3px}.nums b{font-size:20px}}
-@media(max-height:500px) and (pointer:coarse) and (min-width:761px){.game{flex-direction:row}.bar{flex-direction:column;justify-content:center;width:136px;padding:8px;gap:8px}.tool{flex:none;width:120px;min-height:78px;padding:5px 4px 9px}.tool svg{width:30px;height:30px}.toast{bottom:8px}}
+@media(max-height:500px) and (pointer:coarse) and (min-width:761px){.game{flex-direction:row}.bar{flex-direction:column;justify-content:center;width:190px;padding:8px;gap:8px}.tool{flex:none;width:120px;min-height:78px;padding:5px 4px 9px}.tool svg{width:30px;height:30px}.toast{bottom:8px}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 <style>.cf-suggest{display:inline-block;margin:12px 4px 4px;padding:7px 13px;border:2px solid #422746;border-radius:30px;background:#fff36f;color:#422746!important;font:800 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;text-decoration:none!important;text-transform:none;box-shadow:2px 3px 0 #422746;animation:cfwob 2.6s ease-in-out infinite;white-space:nowrap}.cf-suggest:hover,.cf-suggest:focus-visible{animation-duration:.45s}@keyframes cfwob{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}@media(prefers-reduced-motion:reduce){.cf-suggest{animation:none}}</style>
@@ -94,8 +94,8 @@ canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch
   <div class="bar">
     <button class="tool none" type="button" id="bMagnet"></button>
     <div class="pad" id="pad" role="group" aria-label="Walk">
-      <button type="button" data-d="2" aria-label="Walk up and left"></button><button type="button" data-d="3" aria-label="Walk up and right"></button>
-      <button type="button" data-d="1" aria-label="Walk down and left"></button><button type="button" data-d="0" aria-label="Walk down and right"></button>
+      <button type="button" data-d="3" aria-label="Walk up"></button><button type="button" data-d="2" aria-label="Walk left"></button>
+      <button type="button" data-d="1" aria-label="Walk down"></button><button type="button" data-d="0" aria-label="Walk right"></button>
     </div>
     <button class="tool none" type="button" id="bLaser"></button>
   </div>
@@ -113,6 +113,7 @@ canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch
 (()=>{'use strict';
 /* ---------- NUMBERS YOU MIGHT WANT TO CHANGE ---------- */
 const COIN_POINTS=5, MOVE_POINTS=-1, CAT_POINTS=10, MAGNET_MS=3000;
+const catCount=n=>Math.round(n*n*.16)+3;                     // 7 cats in level 1, up to 19
 const mazeSize=level=>Math.min(10,4+level);                 // level 1 is 5 by 5, biggest is 10 by 10
 const shiftWait=level=>Math.max(1700,4400-level*350);       // average ms between hedges moving
 
@@ -156,7 +157,9 @@ function catArt(cat){
 function legendArt(){return `<path d="M60 67Q200 5 340 67 L200 296 Z" fill="#e9af62" stroke="#a95e39" stroke-width="8" stroke-linejoin="round"/><path d="M69 65 Q200 22 331 65" fill="none" stroke="#f8d48b" stroke-width="26" stroke-linecap="round"/><path d="M101 88 Q200 65 297 88 L200 276 Z" fill="#efa65b"/><circle cx="128" cy="101" r="15" fill="#b95348"/><circle cx="277" cy="112" r="17" fill="#b95348"/><circle cx="200" cy="255" r="13" fill="#b95348"/><circle cx="140" cy="204" r="13" fill="#b95348"/><circle cx="266" cy="198" r="13" fill="#b95348"/><path d="M117 155L142 100 L168 140 Q201 126 233 140 L262 101 L284 156 Q287 221 200 241 Q114 226 117 155Z" fill="#c6a18e" stroke="#7b5564" stroke-width="5"/><path d="M134 148L144 118L162 145 M239 144L255 116L270 149" fill="#eeccbf"/><ellipse cx="166" cy="175" rx="19" ry="23" fill="#fff6d5"/><ellipse cx="233" cy="175" rx="19" ry="23" fill="#fff6d5"/><ellipse cx="165" cy="177" rx="8" ry="15" fill="#392b37"/><ellipse cx="232" cy="177" rx="8" ry="15" fill="#392b37"/><path d="M187 206 L201 213 L213 206Z" fill="#9d5a65"/><path d="M201 213Q192 228 182 217M201 213Q209 226 220 217" stroke="#7b5564" stroke-width="3" fill="none"/><path d="M154 212 L114 203 M153 221 L111 224 M246 212 L282 201 M247 221L288 222" stroke="#7b5564" stroke-width="3"/><path d="M174 116L182 81L200 101L216 82L226 117Z" fill="#ffdc69" stroke="#a36d49" stroke-width="3"/><path d="M201 87L206 97L215 100L206 104L201 115L195 104L185 100L195 97Z" fill="#f7f8fa"/>`;}
 const LEGEND={id:'pizza-pizza-cat',name:'LEGENDARY Pizza Pizza Cat',fur:'#e9af62',stripe:'#a95e39',accent:'#b95348',accessory:'legend',seed:25};
 // Cat Box's two regulars always turn up, so the maze is never short of cats.
-const STRAYS=[{id:'pickles',name:'Pickles',fur:'#8fc99f',stripe:'#4c8a68',accent:'#f4b6b6',accessory:'',seed:4},{id:'waffles',name:'Waffles',fur:'#f0b06c',stripe:'#b9713c',accent:'#ffc9a8',accessory:'',seed:7}];
+const REGULARS=[{id:'pickles',name:'Pickles',fur:'#8fc99f',stripe:'#4c8a68',accent:'#f4b6b6',accessory:'',seed:4},{id:'waffles',name:'Waffles',fur:'#f0b06c',stripe:'#b9713c',accent:'#ffc9a8',accessory:'',seed:7}];
+// ...and so do the neighborhood strays, so there are plenty even before anyone opens a cat bag.
+const STRAYS=[['Kevin','#c9a27e','#8a6448'],['The Other Kevin','#c4a184','#83624a'],['Gravy','#a9764f','#6d4630'],['Mayor Beans','#ece4d6','#a89a8c'],['Small Greg','#8f97a6','#5a6272'],['Lasagna','#e59a5c','#a85f34'],['Dennis','#6f6a78','#423e4c'],['Pudding','#f3dcb0','#c29a62'],['Sock','#f4f0ea','#9aa0ac'],['Gerald, Probably','#b9b27e','#7c7648'],['Turnip','#d9b8cf','#94708c'],['Soup Cat’s Lawyer','#9fb4bd','#5f7882'],['Doorbell','#d8b06a','#94713a'],['Aunt Linda','#c98f8a','#87504e'],['Unpaid Intern','#b7a9c9','#75658c'],['Wet Steve','#7f9fb0','#4a6878']].map((c,i)=>({id:'stray'+i,name:c[0],fur:c[1],stripe:c[2],accent:'#f3b6b6',accessory:'',seed:i}));
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function foundCats(){
   const bag=store.get('pizzaPizzaCatBag-v1',{})||{},counts=bag.counts||{};
@@ -187,6 +190,7 @@ const laserSVG='<rect x="-23" y="-8" width="38" height="16" rx="6" fill="#8f9bb8
 const coinSVG='<circle r="12.5" fill="#ffd23e" stroke="'+INK+'" stroke-width="3"/><circle r="8.6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6"/><path d="M-6 0 Q-1 -6 4 0 L8 -3.5 V3.5 L4 0 Q-1 6 -6 0Z" fill="'+INK+'"/>';
 const boxBack='<path d="M-46 -52 L46 -52 L40 -68 L-40 -68Z" fill="#8a5a34" stroke="'+INK+'" stroke-width="4" stroke-linejoin="round"/>';
 const boxFront='<path d="M-46 -52 L46 -52 L43 0 L-43 0Z" fill="#e0a566" stroke="'+INK+'" stroke-width="4" stroke-linejoin="round"/><path d="M-46 -52 L-68 -38 L-60 -30 L-44 -38Z M46 -52 L68 -38 L60 -30 L44 -38Z" fill="#f2c48a" stroke="'+INK+'" stroke-width="4" stroke-linejoin="round"/><path d="M-9 -52h18v14l-4.5 -3 -4.5 3 -4.5 -3 -4.5 3Z" fill="#fff3cf" opacity=".85"/><path d="M-29 -29v14h12v-14zM-5 -30v11q0 5 5 5t5 -5v-11M14 -29h16M22 -29v16" fill="none" stroke="'+INK+'" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>';
+const boxShut='<path d="M-46 -52 L46 -52 L40 -68 L-40 -68Z" fill="#f2c48a" stroke="'+INK+'" stroke-width="4" stroke-linejoin="round"/><path d="M0 -52V-68" stroke="'+INK+'" stroke-width="3"/><path d="M-46 -52 L46 -52 L43 0 L-43 0Z" fill="#e0a566" stroke="'+INK+'" stroke-width="4" stroke-linejoin="round"/><path d="M-9 -67h18v28l-4.5 -3 -4.5 3 -4.5 -3 -4.5 3Z" fill="#fff3cf"/>';
 function humanSVG(mood){
   const i=INK,arms={idle:['M-12 -42 Q-24 -38 -24 -24','M12 -42 Q24 -38 24 -24'],magnet:['M-12 -42 Q-26 -44 -34 -34','M12 -44 Q22 -54 14 -80'],laser:['M-12 -42 Q-28 -40 -26 -26','M12 -44 Q24 -54 26 -58'],happy:['M-12 -42 Q-28 -50 -30 -72','M12 -42 Q28 -50 30 -72']}[mood];
   return line('M-7 -20 L-9 -4','#dfe6ff',10)+line('M7 -20 L9 -4','#dfe6ff',10)+'<ellipse cx="-12" cy="-1" rx="9" ry="5.5" fill="#ff9cc0" stroke="'+i+'" stroke-width="3"/><ellipse cx="12" cy="-1" rx="9" ry="5.5" fill="#ff9cc0" stroke="'+i+'" stroke-width="3"/>'+
@@ -209,7 +213,7 @@ function sprite(key,frame,svg){
 }
 const catSprite=(c,pose)=>sprite(pose+c.id,pose,()=>pose==='sit'?sitSVG(c):splatSVG(c));
 const human=m=>sprite('human'+m,'human',()=>humanSVG(m));
-const icon={magnet:()=>sprite('magnet','tool',()=>magnetSVG),laser:()=>sprite('laser','tool',()=>laserSVG),coin:()=>sprite('coin','coin',()=>coinSVG),back:()=>sprite('back','box',()=>boxBack),front:()=>sprite('front','box',()=>boxFront)};
+const icon={magnet:()=>sprite('magnet','tool',()=>magnetSVG),laser:()=>sprite('laser','tool',()=>laserSVG),coin:()=>sprite('coin','coin',()=>coinSVG),back:()=>sprite('back','box',()=>boxBack),front:()=>sprite('front','box',()=>boxFront),shut:()=>sprite('shut','box',()=>boxShut)};
 function put(s,x,y,k,rot,alpha){
   if(!s.ok)return;
   const f=s.f,px=K*dpr*1.4;
@@ -221,34 +225,35 @@ function put(s,x,y,k,rot,alpha){
 const view=$('view'),c2=view.getContext('2d'),stage=$('stage');
 const calm=window.matchMedia('(prefers-reduced-motion: reduce)');
 const T=.17;                       // half the thickness of a hedge, in cells
-let W=0,HH=0,dpr=1,hw=60,hh=32,ht=33,K=1,cam={x:0,y:0},floor=null,tiles={};
-const P=(x,y,z)=>[(x-y)*hw,(x+y)*hh-(z||0)];
+let W=0,HH=0,dpr=1,cw=90,ch=72,ht=27,K=1,cam={x:0,y:0},floor=null,tiles={};
+const P=(x,y,z)=>[x*cw,y*ch-(z||0)];   // cells to pixels: seen from above and a little in front
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function poly(g,pts,fill,stroke,w){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=w||1;g.stroke()}}
 const GREEN=['#62a84c','#3b7d40','#265539','#94d06a','#2c6536','#1b4230'],LIME=['#b9dc5a','#7fae3c','#557f30','#e2f58c','#6a9834','#446a2a'];
 // kind: h = along x, v = along y, p = the post where they meet
 function hedge(kind,variant,lime){
   const key=kind+variant+(lime?'L':'');if(tiles[key])return tiles[key];
-  const q=rng(variant*97+kind.charCodeAt(0)),c=lime?LIME:GREEN,L=.5-T,lx=kind==='h'?L:T,ly=kind==='v'?L:T,e=ht/35;
-  const pad=14*e,wide=(lx+ly)*hw+pad,tall=(lx+ly)*hh+pad,cv=document.createElement('canvas');
+  const q=rng(variant*97+kind.charCodeAt(0)),c=lime?LIME:GREEN,L=.5-T,lx=kind==='h'?L:T,ly=kind==='v'?L:T,e=cw/100;
+  const pad=14*e,wide=lx*cw+pad,tall=ly*ch+pad,cv=document.createElement('canvas');
   cv.width=Math.ceil(wide*2*dpr);cv.height=Math.ceil((tall*2+ht)*dpr);
   const g=cv.getContext('2d');g.scale(dpr,dpr);g.translate(wide,tall+ht);g.lineCap='round';g.lineJoin='round';
-  const S=(u,v)=>P(-lx+u*2*lx,ly,(.05+v*.88)*ht),E=(u,v)=>P(lx,-ly+u*2*ly,(.05+v*.88)*ht),U=(u,v)=>P(-lx+u*2*lx,-ly+v*2*ly,ht);
+  const S=(u,v)=>P(-lx+u*2*lx,ly,(.05+v*.88)*ht),U=(u,v)=>P(-lx+u*2*lx,-ly+v*2*ly,ht);
   const dabs=(f,n,col,w)=>{g.strokeStyle=col;g.lineWidth=w*e;g.beginPath();for(let i=0;i<n;i++){const p=f(q(),q()),a=q()*6.28;g.moveTo(p[0],p[1]);g.lineTo(p[0]+Math.cos(a)*3*e,p[1]+Math.sin(a)*2.2*e)}g.stroke()};
-  const nS=Math.ceil(lx*26),nE=Math.ceil(ly*26),nU=Math.ceil(Math.max(lx,ly)*28);
-  poly(g,[P(-lx,ly),P(lx,ly),P(lx,ly,ht),P(-lx,ly,ht)],c[1],c[1],1.5);poly(g,[P(lx,-ly),P(lx,ly),P(lx,ly,ht),P(lx,-ly,ht)],c[2],c[2],1.5);
-  dabs(S,nS,c[4],5.5);dabs(S,nS,c[0],4);dabs(E,nE,c[5],5.5);dabs(E,nE,c[1],4);
+  const nS=Math.ceil(lx*52),nU=Math.ceil(Math.max(lx,ly)*62);
+  poly(g,[P(-lx,ly),P(lx,ly),P(lx,ly,ht),P(-lx,ly,ht)],c[1],c[1],1.5);
+  g.fillStyle=c[2];g.fillRect(-lx*cw,ly*ch-4*e,2*lx*cw,4*e);
+  dabs(S,nS,c[4],5.5);dabs(S,nS,c[0],4);
   poly(g,[P(-lx,-ly,ht),P(lx,-ly,ht),P(lx,ly,ht),P(-lx,ly,ht)],c[0],c[0],1.5);
   g.strokeStyle=c[0];g.lineWidth=9*e;g.beginPath();
   const rim=(a,b)=>{const A=P(a[0],a[1],ht),B=P(b[0],b[1],ht),n=Math.max(1,Math.round(Math.hypot(B[0]-A[0],B[1]-A[1])/(8*e)));for(let i=0;i<=n;i++){const x=A[0]+(B[0]-A[0])*i/n+q()*2-1,y=A[1]+(B[1]-A[1])*i/n+(q()*3-1.5)*e;g.moveTo(x,y);g.lineTo(x+.01,y)}};
   rim([-lx,ly],[lx,ly]);rim([lx,-ly],[lx,ly]);rim([-lx,-ly],[lx,-ly]);rim([-lx,-ly],[-lx,ly]);g.stroke();
   dabs(U,nU,c[1],3.6);dabs(U,nU,c[3],4.4);
   if(kind!=='p'&&!lime){
-    const face=kind==='h'?S:E;
+    const face=kind==='h'?S:(u,v)=>U(v,u);
     const bloom=(p,col)=>{g.fillStyle=col;for(let n=0;n<5;n++){g.beginPath();g.arc(p[0]+Math.cos(n*1.257)*3.6*e,p[1]+Math.sin(n*1.257)*3.6*e,2.6*e,0,7);g.fill()}g.fillStyle='#ffd23e';g.beginPath();g.arc(p[0],p[1],2.2*e,0,7);g.fill()};
     if(variant===0)[[.2,.35],[.55,.72],[.85,.3]].forEach(a=>bloom(face(a[0],a[1]),'#ff9cc0'));
     if(variant===1)[[.15,.7],[.5,.3],[.82,.66]].forEach(a=>bloom(face(a[0],a[1]),'#fff4e6'));
-    if(variant===2){const p=face(.5,.48);g.fillStyle='#0f2a22';g.beginPath();g.ellipse(p[0],p[1],11*e,7*e,0,0,7);g.fill();[-4,4.4].forEach(d=>{g.fillStyle='#ffe36f';g.beginPath();g.arc(p[0]+d*e,p[1],3.4*e,0,7);g.fill();g.fillStyle='#0f2a22';g.fillRect(p[0]+d*e-.8*e,p[1]-2.2*e,1.6*e,4.4*e)})}
+    if(variant===2&&kind==='h'){const p=face(.5,.48);g.fillStyle='#0f2a22';g.beginPath();g.ellipse(p[0],p[1],11*e,7*e,0,0,7);g.fill();[-4,4.4].forEach(d=>{g.fillStyle='#ffe36f';g.beginPath();g.arc(p[0]+d*e,p[1],3.4*e,0,7);g.fill();g.fillStyle='#0f2a22';g.fillRect(p[0]+d*e-.8*e,p[1]-2.2*e,1.6*e,4.4*e)})}
     if(variant===3)bloom(U(.5,.5),'#ff9cc0');
   }
   return tiles[key]={cv,ox:wide,oy:tall+ht,w:wide*2,h:tall*2+ht};
@@ -257,51 +262,55 @@ function drawHedge(x,y,kind,variant,lime,lift,tilt){const t=hedge(kind,variant,l
 function layout(){
   const b=stage.getBoundingClientRect();W=b.width;HH=b.height;dpr=Math.min(2,window.devicePixelRatio||1);
   view.width=Math.round(W*dpr);view.height=Math.round(HH*dpr);
-  const small=W<=760,n=G.n,top=small?196:Math.min(130,HH*.17),bottom=small?64:88;
-  G.pad={top,bottom};
-  const byW=(W-(small?20:90))/(2*n+1.4),byH=(HH-top-bottom)/((2*n+1.4)*.53);
-  hw=Math.max(small?42:46,Math.min(byW,byH,84));hh=hw*.53;ht=hw*.52;K=hw/67;
+  const small=W<=760,n=G.n,bottom=small?62:70,tall=n+1.65,wide=n+.95;
+  // on a wide screen the maze sits between the title and the score, otherwise below them
+  const under=small?166:Math.min(190,HH*.3),fit=(w,top)=>Math.min(w/wide,(HH-top-bottom)/tall/.8);
+  const beside=small?0:fit(W-640,Math.min(104,HH*.15)),below=fit(W-(small?16:60),under);
+  G.pad={top:beside>=below?Math.min(104,HH*.15):under,bottom};
+  cw=Math.max(small?46:50,Math.min(Math.max(beside,below),130));ch=cw*.8;ht=cw*.29;K=cw/92;
   tiles={};floor=null;aimCamera(true);
 }
 function aimCamera(now){
-  const n=G.n,w=(2*n+1.6)*hw,h=(2*n+1.6)*hh,free=HH-G.pad.top-G.pad.bottom,p=P(G.px+.5,G.py+.5);
-  const fx=w>W?clamp(p[0],-w/2+W/2,w/2-W/2):0,mid=n*hh,fy=h>free?clamp(p[1],mid-h/2+free/2,mid+h/2-free/2):mid;
+  const n=G.n,w=(n+.95)*cw,h=(n+1.65)*ch,free=HH-G.pad.top-G.pad.bottom,p=P(G.px+.5,G.py+.5),mx=n*cw/2,my=(n/2+.32)*ch;
+  const fx=w>W?clamp(p[0],mx-w/2+W/2,mx+w/2-W/2):mx,fy=h>free?clamp(p[1],my-h/2+free/2,my+h/2-free/2):my;
   const tx=W/2-fx,ty=G.pad.top+free/2-fy;
   if(now||calm.matches){cam.x=tx;cam.y=ty}else{cam.x+=(tx-cam.x)*.12;cam.y+=(ty-cam.y)*.12}
 }
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function drawRoom(){
   // The wall and the floorboards travel with the maze.
-  const hz=cam.y-hw*.32,g=c2;
+  const hz=cam.y-ch*.62,g=c2,mid=cam.x+G.n*cw/2;
   g.fillStyle='#1a3a52';g.fillRect(0,0,W,HH);g.fillStyle='#1f4461';
   const off=((cam.x%46)+46)%46;for(let x=off-46;x<W;x+=46)g.fillRect(x,0,21,Math.max(0,hz));
   g.fillStyle='#24303f';g.fillRect(0,hz,W,HH);g.strokeStyle='#18222e';g.lineWidth=3;
   for(let i=1;i<30;i++){const y=hz+i*(14+i*3);if(y>HH)break;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
   // window
-  const wh=Math.min(136,Math.max(62,hw*1.9)),ww=wh*1.4,wx=cam.x-ww/2,wy=hz-wh-36*wh/136-8;
+  const wh=Math.min(136,hz-(W<=760?166:0)-52),ww=wh*1.4,wx=mid-ww/2,wy=hz-wh-38;
+  if(wh>44){
   g.fillStyle='rgba(159,208,255,.09)';g.beginPath();g.moveTo(wx,hz);g.lineTo(wx+ww,hz);g.lineTo(wx+ww+260,HH);g.lineTo(wx-260,HH);g.fill();
   g.fillStyle='#dfe8ee';g.fillRect(wx-11,wy-11,ww+22,wh+22);g.fillStyle='#0f2140';g.fillRect(wx,wy,ww,wh);
   g.fillStyle='#fff3c4';g.beginPath();g.arc(wx+ww*.66,wy+wh*.42,wh*.29,0,7);g.fill();g.fillStyle='#eedb9d';g.beginPath();g.arc(wx+ww*.6,wy+wh*.36,wh*.05,0,7);g.fill();g.beginPath();g.arc(wx+ww*.73,wy+wh*.5,wh*.07,0,7);g.fill();
   g.fillStyle='#fff';[[.12,.2],[.3,.12],[.2,.55],[.4,.75],[.9,.15],[.08,.82]].forEach(s=>{g.beginPath();g.arc(wx+ww*s[0],wy+wh*s[1],1.9,0,7);g.fill()});
   g.fillStyle='#dfe8ee';g.fillRect(wx+ww/2-3.5,wy,7,wh);g.fillRect(wx,wy+wh*.55,ww,7);g.fillStyle='#f4f8fb';g.fillRect(wx-22,wy+wh+8,ww+44,11);
+  }
   g.fillStyle='#dfe8ee';g.fillRect(0,hz-15,W,15);g.fillStyle='#9fb3c2';g.fillRect(0,hz-5,W,5);
 }
 function drawFloor(){
   const n=G.n;
   if(!floor){
-    const w=(2*n+3.4)*hw,h=(2*n+3.4)*hh+20;floor=document.createElement('canvas');floor.width=Math.ceil(w*dpr);floor.height=Math.ceil(h*dpr);floor.ox=w/2;floor.oy=1.7*hh;floor.w=w;floor.h=h;
+    const w=(n+2)*cw,h=(n+2)*ch;floor=document.createElement('canvas');floor.width=Math.ceil(w*dpr);floor.height=Math.ceil(h*dpr);floor.ox=cw;floor.oy=ch;floor.w=w;floor.h=h;
     const g=floor.getContext('2d');g.scale(dpr,dpr);g.translate(floor.ox,floor.oy);
     const rug=(m,col)=>poly(g,[P(-m,-m),P(n+m,-m),P(n+m,n+m),P(-m,n+m)],col);
-    g.save();g.translate(0,10*K);g.globalAlpha=.45;rug(.75,'#0b1522');g.restore();
-    g.strokeStyle='#f4dfb8';g.lineWidth=2.5*K;for(let k=-.6;k<n+.6;k+=.22){let a=P(k,n+.7);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(a[0]-7*K,a[1]+7*K);a=P(n+.7,k);g.moveTo(a[0],a[1]);g.lineTo(a[0]+7*K,a[1]+7*K);g.stroke()}
-    rug(.7,'#a83a5b');rug(.45,'#f0b04c');rug(.32,'#7d5590');
+    g.save();g.translate(0,9*K);g.globalAlpha=.45;rug(.47,'#0b1522');g.restore();
+    g.strokeStyle='#f4dfb8';g.lineWidth=3*K;for(let k=-.36;k<n+.4;k+=.12){const a=P(k,n+.45);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(a[0]+(Math.round(k*50)%2?2:-2)*K,a[1]+10*K);g.stroke()}
+    rug(.46,'#a83a5b');rug(.35,'#f0b04c');rug(.28,'#7d5590');
     for(let y=0;y<n;y++)for(let x=0;x<n;x++)if((x+y)%2)poly(g,[P(x,y),P(x+1,y),P(x+1,y+1),P(x,y+1)],'#8d64a0');
   }
   c2.drawImage(floor,-floor.ox,-floor.oy,floor.w,floor.h);
 }
 
 /* ---------- THE MAZE ---------- */
-const DIR=[[1,0],[0,1],[-1,0],[0,-1]];     // 0 down-right, 1 down-left, 2 up-left, 3 up-right
+const DIR=[[1,0],[0,1],[-1,0],[0,-1]];     // 0 right, 1 down, 2 left, 3 up
 const rand=n=>Math.floor(Math.random()*n),pick=a=>a[rand(a.length)];
 const edgeAt=(x,y,d)=>d===0?{k:'v',x:x+1,y}:d===1?{k:'h',x,y:y+1}:d===2?{k:'v',x,y}:{k:'h',x,y};
 const wall=e=>(e.k==='h'?G.H:G.V)[e.y][e.x];
@@ -327,9 +336,8 @@ function newMaze(){
   while(st.length){const c=st[st.length-1],o=[0,1,2,3].filter(k=>{const x=c[0]+DIR[k][0],y=c[1]+DIR[k][1];return x>=0&&y>=0&&x<n&&y<n&&!seen[x+','+y]});if(!o.length){st.pop();continue}const k=pick(o),x=c[0]+DIR[k][0],y=c[1]+DIR[k][1];setWall(edgeAt(c[0],c[1],k),0);seen[x+','+y]=1;st.push([x,y])}
   // a few extra gaps, so there is more than one way to be wrong
   for(let i=0;i<Math.round(n*n*.09);i++){const e=pick(innerEdges());setWall(e,0)}
-  // the exit is on one of the two front sides, the human starts as far from it as possible
-  const side=Math.random()<.5?0:1,at=level===1?n-1:Math.floor(n/2)+rand(Math.ceil(n/2));
-  G.exit=side===0?{x:n-1,y:at,d:0}:{x:at,y:n-1,d:1};
+  // the exit is somewhere along the front, the human starts as far from it as possible
+  G.exit={x:rand(n),y:n-1,d:1};
   const d=distances(G.exit.x,G.exit.y);let far=[0,0];d.forEach((row,y)=>row.forEach((v,x)=>{if(v>d[far[1]][far[0]])far=[x,y]}));
   G.x=G.px=far[0];G.y=G.py=far[1];setWall(edgeAt(G.exit.x,G.exit.y,G.exit.d),0);
   // scatter things in empty cells
@@ -339,9 +347,11 @@ function newMaze(){
   const take=list=>{const c=(list&&list.length?list:cells)[0];cells=cells.filter(q=>q!==c);return c};
   const tool=(kind,list)=>{const c=take(list);G.tools.push({kind,x:c[0],y:c[1]})};
   tool('magnet',level===1?near:null);tool('laser');if(level>=4)tool(pick(['magnet','laser']));if(level>=6)tool(pick(['magnet','laser']));
-  const cats=Math.min(roster.length,Math.max(3,Math.floor(n*n*.2)));
-  for(let i=0;i<cats;i++){const c=take();G.strays.push({cat:roster[(rosterAt+i)%roster.length],x:c[0],y:c[1],t:Math.random()*9})}
-  rosterAt=(rosterAt+cats)%roster.length;
+  // cats you know come first (taking turns if there are too many), then strays make up the numbers
+  const want=catCount(n),known=roster.map((c,i)=>roster[(rosterAt+i)%roster.length]).slice(0,want),extra=STRAYS.slice().sort(()=>Math.random()-.5);
+  rosterAt=(rosterAt+known.length)%roster.length;
+  known.concat(extra).slice(0,want).forEach(cat=>{const c=take();G.strays.push({cat,x:c[0],y:c[1],t:Math.random()*9})});
+  G.catTotal=G.strays.length;
   for(let i=0;i<Math.round(n*n*.26);i++){const c=take();G.coins.push({x:c[0],y:c[1],t:Math.random()*6})}
 }
 function innerEdges(){const n=G.n,o=[];for(let y=0;y<n;y++)for(let x=0;x<n;x++){if(x&&wall({k:'v',x,y}))o.push({k:'v',x,y});if(y&&wall({k:'h',x,y}))o.push({k:'h',x,y})}return o}
@@ -383,12 +393,12 @@ function step(d){
   if(phase!=='play'||G.leap)return;
   if(G.aiming){fire(d);return}
   if(G.hop){G.queue=d;return}
-  const e=edgeAt(G.x,G.y,d);let slow=1;
+  const e=edgeAt(G.x,G.y,d),leaving=d===G.exit.d&&G.x===G.exit.x&&G.y===G.exit.y;let slow=1;
+  if(leaving&&G.strays.length){G.bump={d,t:0};noise('bump');toast('The box is shut. '+(G.strays.length===1?'One cat is':G.strays.length+' cats are')+' still in the maze.');return}
   if(wall(e)){
     if(G.magnet>0&&!outer(e)){shred(e);slow=1.7}
     else{G.bump={d,t:0};noise('bump');if(G.magnet>0)toast('The cats refuse to touch the outside hedge. Union rules.');return}
   }
-  const leaving=d===G.exit.d&&G.x===G.exit.x&&G.y===G.exit.y;
   G.moves++;G.hop={d,fx:G.x,fy:G.y,t:0,len:HOP*slow};G.trail.unshift([G.x,G.y]);G.trail.length=Math.min(G.trail.length,40);
   if(leaving){G.hop=null;G.leap={t:0};noise('leap');hud();return}
   G.x+=DIR[d][0];G.y+=DIR[d][1];noise('step');hud();
@@ -397,7 +407,7 @@ function arrive(){
   const here=o=>o.x===G.x&&o.y===G.y;
   const c=G.coins.filter(here)[0];if(c){G.coins.splice(G.coins.indexOf(c),1);G.got++;noise('coin');word('+'+COIN_POINTS,G.x+.5,G.y+.5,24)}
   const t=G.tools.filter(here)[0];if(t){G.tools.splice(G.tools.indexOf(t),1);G.have[t.kind]++;noise('tool');word(t.kind==='magnet'?'CAT MAGNET!':'LASER!',G.x+.5,G.y+.5,28);toast(t.kind==='magnet'?'You found a cat magnet. Press it when you hate a hedge.':'You found a laser pointer. Press it, then choose a direction.')}
-  const s=G.strays.filter(here)[0];if(s){G.strays.splice(G.strays.indexOf(s),1);G.crew.push(s.cat);noise('meow');word('MEOW',G.x+.5,G.y+.5,24);toast(s.cat.name.replace('LEGENDARY ','The legendary ')+' is following you now.')}
+  const s=G.strays.filter(here)[0];if(s){G.strays.splice(G.strays.indexOf(s),1);G.crew.push(s.cat);noise('meow');word('MEOW',G.x+.5,G.y+.5,24);toast(s.cat.name.replace('LEGENDARY ','The legendary ')+' is following you now.');if(!G.strays.length){word('THE BOX IS OPEN',G.x+.5,G.y+.1,34);noise('win');toast('That is every cat. Run to the box!');G.opened=clock}}
   hud();
 }
 function gang(n){const all=G.crew.concat(roster).filter((c,i,a)=>a.indexOf(c)===i),o=[];for(let i=0;i<n;i++)o.push(all[i%all.length]);return o}
@@ -453,12 +463,12 @@ function frame(now){
   // where the wandering hedge is going
   if(G.shift){const c=centre(G.shift.to),L=.5-T,a=G.shift.to.k==='h'?[L,T]:[T,L];c2.setLineDash([7*K,6*K]);poly(c2,[P(c[0]-a[0],c[1]-a[1]),P(c[0]+a[0],c[1]-a[1]),P(c[0]+a[0],c[1]+a[1]),P(c[0]-a[0],c[1]+a[1])],'rgba(43,26,61,.4)','#ffe36f',2.5);c2.setLineDash([])}
   // sort everything back to front by row
-  const rows=Array.from({length:4*n+4},()=>[]),at=(x,y,f)=>rows[clamp(Math.round(2*x+2*y),0,rows.length-1)].push(f);
-  G.coins.forEach(o=>at(o.x+.5,o.y+.5,()=>{const p=P(o.x+.5,o.y+.5),b=calm.matches?0:Math.sin(now*.003+o.t)*3*K;shadow(p[0],p[1]+4*K,12);put(icon.coin(),p[0],p[1]-25*K+b,1.08)}));
-  G.tools.forEach(o=>at(o.x+.5,o.y+.5,()=>{const p=P(o.x+.5,o.y+.5),b=calm.matches?0:Math.sin(now*.004)*4*K;c2.fillStyle='rgba(255,233,168,.3)';c2.beginPath();c2.ellipse(p[0],p[1]+3*K,42*K,21*K,0,0,7);c2.fill();c2.beginPath();c2.ellipse(p[0],p[1]+3*K,28*K,14*K,0,0,7);c2.fill();put(icon[o.kind](),p[0],p[1]-24*K+b,1.15,.25)}));
-  G.strays.forEach(o=>at(o.x+.5,o.y+.5,()=>{const p=P(o.x+.5,o.y+.5);shadow(p[0],p[1]+9*K,25);put(catSprite(o.cat,'sit'),p[0],p[1]+8*K,.88,calm.matches?0:Math.sin(now*.002+o.t)*.05)}));
-  G.crew.forEach((c,i)=>{const a=G.trail[i],b=G.trail[i+1]||a;if(!a||G.magnet>0)return;const u=G.hop?Math.min(1,G.hop.t/G.hop.len):1,x=b[0]+(a[0]-b[0])*u+.5,y=b[1]+(a[1]-b[1])*u+.5;at(x,y,()=>{const p=P(x,y);shadow(p[0],p[1]+6*K,17);put(catSprite(c,'sit'),p[0],p[1]+6*K-(G.hop&&!calm.matches?Math.abs(Math.sin(u*Math.PI))*8*K:0),.6)})});
-  if(!G.leap)at(G.px+.5,G.py+.5,()=>drawHuman(undefined,now));
+  const rows=Array.from({length:20*n+21},()=>[]),at=(x,y,f)=>rows[clamp(Math.round(20*y),0,rows.length-1)].push(f);
+  G.coins.forEach(o=>at(o.x+.5,o.y+.55,()=>{const p=P(o.x+.5,o.y+.5),b=calm.matches?0:Math.sin(now*.003+o.t)*3*K;shadow(p[0],p[1]+4*K,12);put(icon.coin(),p[0],p[1]-16*K+b,1.1)}));
+  G.tools.forEach(o=>at(o.x+.5,o.y+.55,()=>{const p=P(o.x+.5,o.y+.5),b=calm.matches?0:Math.sin(now*.004)*4*K;c2.fillStyle='rgba(255,233,168,.3)';c2.beginPath();c2.ellipse(p[0],p[1]+3*K,42*K,21*K,0,0,7);c2.fill();c2.beginPath();c2.ellipse(p[0],p[1]+3*K,28*K,14*K,0,0,7);c2.fill();put(icon[o.kind](),p[0],p[1]-18*K+b,1.2,.25)}));
+  G.strays.forEach(o=>at(o.x+.5,o.y+.55,()=>{const p=P(o.x+.5,o.y+.5);shadow(p[0],p[1]+9*K,25);put(catSprite(o.cat,'sit'),p[0],p[1]+8*K,.88,calm.matches?0:Math.sin(now*.002+o.t)*.05)}));
+  G.crew.forEach((c,i)=>{const a=G.trail[i],b=G.trail[i+1]||a;if(!a||G.magnet>0)return;const u=G.hop?Math.min(1,G.hop.t/G.hop.len):1,x=b[0]+(a[0]-b[0])*u+.5,y=b[1]+(a[1]-b[1])*u+.5;at(x,y+.05,()=>{const p=P(x,y);shadow(p[0],p[1]+6*K,17);put(catSprite(c,'sit'),p[0],p[1]+6*K-(G.hop&&!calm.matches?Math.abs(Math.sin(u*Math.PI))*8*K:0),.6)})});
+  if(!G.leap)at(G.px+.5,G.py+.62,()=>drawHuman(undefined,now));
   const post=(x,y)=>(x>0&&G.H[y][x-1])||(x<n&&G.H[y][x])||(y>0&&G.V[y-1][x])||(y<n&&G.V[y][x]);
   const rumbling=G.shift&&G.shift.stage==='rumble'?G.shift.from:null;
   for(let y=0;y<=n;y++)for(let x=0;x<=n;x++){
@@ -472,16 +482,21 @@ function frame(now){
   if(phase==='play'&&!G.hop&&!G.leap&&(level===1&&G.moves<7||G.aiming))drawHints();
   drawExit(now);if(G.beam)drawBeam(now);drawBits();drawWords();
 }
-function exitSpot(){const e=G.exit,p=P(e.x+.5+DIR[e.d][0]*1.28,e.y+.5+DIR[e.d][1]*1.28);return [p[0],p[1]+20*K]}
+function exitSpot(){return P(G.exit.x+.5,G.n+1.02)}
 function drawExit(now){
-  const p=exitSpot();shadow(p[0],p[1],62,.35);put(icon.back(),p[0],p[1],1.12);
+  const p=exitSpot();shadow(p[0],p[1],62,.35);
+  if(G.strays.length){
+    put(icon.shut(),p[0],p[1],1.12);c2.fillStyle=INK;c2.textAlign='center';c2.textBaseline='middle';c2.font='400 '+(G.catTotal>9?17:21)*K+"px 'Titan One',system-ui,sans-serif";c2.fillText(G.crew.length+'/'+G.catTotal+' cats',p[0],p[1]-20*K);return;
+  }
+  put(icon.back(),p[0],p[1],1.12);
   if(G.leap){const u=Math.min(1,G.leap.t/650),a=P(G.exit.x+.5,G.exit.y+.5),x=a[0]+(p[0]-a[0])*u,y=a[1]+(p[1]-6*K-a[1])*u-Math.sin(u*Math.PI)*70*K;c2.save();c2.beginPath();c2.rect(p[0]-400,p[1]-900,800,900-6*K);c2.clip();put(human('happy'),x,y+u*u*34*K,1.12,calm.matches?0:u*6.28);
-    G.crew.forEach((c,i)=>{const v=clamp((G.leap.t-260-i*110)/480,0,1);if(v>0)put(catSprite(c,'splat'),a[0]+(p[0]-a[0])*v,a[1]+(p[1]-a[1])*v-Math.sin(v*Math.PI)*70*K+v*v*30*K,.7,v*5)});c2.restore()}
-  put(icon.front(),p[0],p[1]+(calm.matches||G.leap?0:Math.sin(now*.004)*1.5),1.12);
+    G.crew.forEach((c,i)=>{const v=clamp((G.leap.t-260-i*Math.min(110,900/G.crew.length))/480,0,1);if(v>0)put(catSprite(c,'splat'),a[0]+(p[0]-a[0])*v,a[1]+(p[1]-a[1])*v-Math.sin(v*Math.PI)*70*K+v*v*30*K,.7,v*5)});c2.restore()}
+  put(icon.front(),p[0],p[1]+(calm.matches||G.leap?0:-Math.abs(Math.sin(now*.006))*6*K),1.12);
 }
 function drawHints(){
   const keys=['→','↓','←','↑'];
-  for(let d=0;d<4;d++){const e=edgeAt(G.x,G.y,d);if(!G.aiming&&wall(e))continue;const p=P(G.px+.5+DIR[d][0]*.62,G.py+.5+DIR[d][1]*.62);
+  for(let d=0;d<4;d++){const e=edgeAt(G.x,G.y,d);if(!G.aiming&&wall(e))continue;const p=P(G.px+.5+DIR[d][0]*.62,G.py+.5+DIR[d][1]*.62);if(d===3)p[1]=P(0,G.py+.5)[1]-124*K;   // above the hair, not on the face
+    
     if(G.aiming){const a=P(G.px+.5,G.py+.5),q=P(G.px+.5+DIR[d][0]*.95,G.py+.5+DIR[d][1]*.95);c2.strokeStyle='#ff5a78';c2.lineWidth=4;c2.setLineDash([3,9]);c2.lineCap='round';c2.beginPath();c2.moveTo(a[0],a[1]);c2.lineTo(q[0],q[1]);c2.stroke();c2.setLineDash([])}
     const r=Math.max(12,15*K);c2.fillStyle=G.aiming?'#ff5a78':'#ffe36f';c2.beginPath();c2.arc(p[0],p[1],r,0,7);c2.fill();c2.save();c2.translate(p[0],p[1]);
     if(touchy){c2.rotate(dirAngle(d));c2.fillStyle=INK;c2.beginPath();c2.moveTo(r*.55,0);c2.lineTo(-r*.35,-r*.5);c2.lineTo(-r*.35,r*.5);c2.fill()}
@@ -514,7 +529,7 @@ function tick(t){
     if(G.bump){G.bump.t+=dt;if(G.bump.t>160)G.bump=null}
     if(G.hop){const h=G.hop;h.t+=dt;const u=Math.min(1,h.t/h.len);G.px=h.fx+DIR[h.d][0]*u;G.py=h.fy+DIR[h.d][1]*u;if(u>=1){G.hop=null;G.px=G.x;G.py=G.y;arrive();const q=G.queue;G.queue=null;if(q!==null&&q!==undefined)step(q);else if(held!==null&&t-heldAt>190)step(held)}}
     else if(held!==null&&t-heldAt>260&&!G.bump&&!G.aiming)step(held);
-    if(G.leap){G.leap.t+=dt;if(G.leap.t>1000+G.crew.length*110)finish()}
+    if(G.leap){G.leap.t+=dt;if(G.leap.t>1000+Math.min(G.crew.length*110,900))finish()}
   }
   const s=dt/1000;
   G.bits=G.bits.filter(b=>{b.t+=s;b.x+=b.vx*s;b.y+=b.vy*s;b.z+=b.vz*s*K;b.vz-=430*s;if(b.z<0){b.z=0;b.vx=b.vy=b.vr=0}b.r+=b.vr*s;return b.t<1.3});
@@ -535,14 +550,14 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(KEYS[k]===held)held=null});
 window.addEventListener('blur',()=>{held=null});
-const quadrant=(dx,dy)=>dx>=0?(dy>=0?0:3):(dy>=0?1:2);
+const quadrant=(dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx>0?0:2):(dy>0?1:3);
 let press=null;
 view.addEventListener('pointerdown',e=>{if(phase!=='play')return;touchy=e.pointerType!=='mouse';press={x:e.clientX,y:e.clientY,id:e.pointerId};try{view.setPointerCapture(e.pointerId)}catch(x){}});
 view.addEventListener('pointermove',e=>{if(!press||e.pointerId!==press.id)return;const dx=e.clientX-press.x,dy=e.clientY-press.y;if(Math.hypot(dx,dy)>26){const d=quadrant(dx,dy);if(held!==d){held=d;heldAt=performance.now();step(d)}press.swiped=true;if(Math.hypot(dx,dy)>70){press.x=e.clientX-dx*.5;press.y=e.clientY-dy*.5}}});
-const lift=e=>{if(!press||e.pointerId!==press.id)return;if(!press.swiped&&e.type==='pointerup'){const b=view.getBoundingClientRect(),p=P(G.px+.5,G.py+.5);step(quadrant(e.clientX-b.left-cam.x-p[0],e.clientY-b.top-cam.y-p[1]+20*K))}press=null;held=null};
+const lift=e=>{if(!press||e.pointerId!==press.id)return;if(!press.swiped&&e.type==='pointerup'){const b=view.getBoundingClientRect(),p=P(G.px+.5,G.py+.5);step(quadrant(e.clientX-b.left-cam.x-p[0],e.clientY-b.top-cam.y-p[1]+34*K))}press=null;held=null};
 view.addEventListener('pointerup',lift);view.addEventListener('pointercancel',lift);
 Array.prototype.forEach.call($('pad').children,b=>{
-  const d=Number(b.dataset.d);b.innerHTML='<svg viewBox="-12 -12 24 24" aria-hidden="true"><path transform="rotate('+[35,145,215,325][d]+')" d="M-9 -3.5H1V-9L10 0L1 9V3.5H-9Z" fill="currentColor"/></svg>';
+  const d=Number(b.dataset.d);b.innerHTML='<svg viewBox="-12 -12 24 24" aria-hidden="true"><path transform="rotate('+d*90+')" d="M-9 -3.5H1V-9L10 0L1 9V3.5H-9Z" fill="currentColor"/></svg>';
   b.addEventListener('pointerdown',e=>{e.preventDefault();touchy=true;held=d;heldAt=performance.now();step(d);b.pressed=true});
   ['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,()=>{if(held===d)held=null}));
   b.addEventListener('click',()=>{if(!b.pressed)step(d);b.pressed=false});b.addEventListener('contextmenu',e=>e.preventDefault());
@@ -559,17 +574,17 @@ const running=()=>G.got*COIN_POINTS+G.moves*MOVE_POINTS;
 const signed=n=>(n<0?'−':'+')+Math.abs(n),plain=n=>(n<0?'−':'')+Math.abs(n),plural=(n,w)=>n+' '+w+(n===1?'':'s');
 function hud(){
   $('hLevel').textContent='Level '+level;$('hTime').textContent=['3:07 a.m.','3:07 a.m., still','3:07 a.m., again','3:08 a.m.?','3:07 a.m.'][(level-1)%5];
-  $('hCoins').textContent=G.got;$('hMoves').textContent=G.moves;$('hCats').textContent=G.crew.length;$('hScore').textContent=plain(running());
+  $('hCoins').textContent=G.got;$('hMoves').textContent=G.moves;$('hCats').textContent=G.crew.length+'/'+G.catTotal;$('hScore').textContent=plain(running());
   const m=$('bMagnet'),l=$('bLaser');
   m.classList.toggle('none',!G.have.magnet&&!(G.magnet>0));m.classList.toggle('live',G.magnet>0);$('tMagnet').textContent=G.magnet>0?'cats attached':G.have.magnet>1?G.have.magnet+' ready':G.have.magnet?'3 seconds of cats':'not found yet';if(!(G.magnet>0))$('fuse').style.width=0;
   l.classList.toggle('none',!G.have.laser&&!G.beam);l.classList.toggle('live',G.aiming||!!G.beam);l.setAttribute('aria-pressed',G.aiming?'true':'false');$('tLaser').textContent=G.beam?'they saw it':G.aiming?'which way?':G.have.laser>1?G.have.laser+' ready':G.have.laser?'tears down one hedge':'not found yet';
   $('record').textContent=best?'Your best total so far: '+best+'. Furthest level: '+reached+'.':'You have never escaped this maze. No pressure.';
 }
 function openPanel(html,first){$('panel').innerHTML=html;$('shade').hidden=false;$('shade').scrollTop=0;held=null;const f=$(first);if(f)f.focus({preventScroll:true})}
-function begin(n,keep){level=n;if(!keep)total=0;G=null;roster=foundCats().concat(STRAYS);newMaze();layout();hud();phase='play';clock=0;G.nextShift=level===1?3000:1800;$('shade').hidden=true;toast(level===1?'Find the cardboard box.':pick(['The box has moved. So has everything else.','Same living room. Worse maze.','It grew back. It grew back bigger.']))}
+function begin(n,keep){level=n;if(!keep)total=0;G=null;roster=foundCats().concat(REGULARS);newMaze();layout();hud();phase='play';clock=0;G.nextShift=level===1?3000:1800;$('shade').hidden=true;toast(level===1?'Find all '+G.catTotal+' cats. The box stays shut until you do.':pick(['The box has moved. So has everything else.','Same living room. Worse maze.','It grew back. It grew back bigger.']))}
 function menu(){
   const found=foundCats().length;
-  openPanel('<h2 id="pTitle">A HEDGE MAZE GREW INDOORS</h2><ul class="how"><li>'+svg(boxBack+boxFront,'-72 -76 144 84')+'<span>Escape into the cardboard box. The hedges get up and move, so be flexible.</span></li><li>'+svg(magnetSVG)+'<span><b>Magnet:</b> cats stick to you for 3 seconds and claw through hedges.</span></li><li>'+svg(laserSVG,'-28 -24 58 48')+'<span><b>Laser:</b> cats tear down one hedge.</span></li><li>'+svg(sitSVG(STRAYS[1]),'-50 -90 100 96')+'<span>Coins are '+COIN_POINTS+' points. Every move costs '+Math.abs(MOVE_POINTS)+'. Each cat you collect is '+CAT_POINTS+' at the end.</span></li></ul><p>'+(found?plural(found,'cat')+' you found in Pizza Pizza Cat '+(found===1?'is':'are')+' already in there.':'Find cats in <a href="pizzapizzacat.html">Pizza Pizza Cat</a> and they will turn up in here too.')+'</p><button class="go" type="button" id="go">'+(reached>1?'Back to level '+reached:'Get out of bed')+'</button>'+(reached>1?'<button class="quiet" type="button" id="fresh">Start over at level 1</button>':''),'go');
+  openPanel('<h2 id="pTitle">A HEDGE MAZE GREW INDOORS</h2><ul class="how"><li>'+svg(boxBack+boxFront,'-72 -76 144 84')+'<span>Find every cat, then escape into the cardboard box. The hedges get up and move, so be flexible.</span></li><li>'+svg(magnetSVG)+'<span><b>Magnet:</b> cats stick to you for 3 seconds and claw through hedges.</span></li><li>'+svg(laserSVG,'-28 -24 58 48')+'<span><b>Laser:</b> cats tear down one hedge.</span></li><li>'+svg(sitSVG(REGULARS[1]),'-50 -90 100 96')+'<span>Coins are '+COIN_POINTS+' points. Every move costs '+Math.abs(MOVE_POINTS)+'. Each cat is '+CAT_POINTS+' at the end.</span></li></ul><p>'+(found?plural(found,'cat')+' you found in Pizza Pizza Cat '+(found===1?'is':'are')+' already in there.':'Find cats in <a href="pizzapizzacat.html">Pizza Pizza Cat</a> and they will turn up in here too.')+'</p><button class="go" type="button" id="go">'+(reached>1?'Back to level '+reached:'Get out of bed')+'</button>'+(reached>1?'<button class="quiet" type="button" id="fresh">Start over at level 1</button>':''),'go');
   $('go').onclick=()=>{total=bank;begin(reached,true)};if($('fresh'))$('fresh').onclick=()=>{bank=0;reached=1;remember();begin(1)};
 }
 function partySVG(){
@@ -603,7 +618,7 @@ $('sound').hidden=false;soundLabel();$('sound').addEventListener('click',()=>{so
 
 /* ---------- GO ---------- */
 let sizeTimer=0;window.addEventListener('resize',()=>{clearTimeout(sizeTimer);sizeTimer=setTimeout(layout,120)});
-roster=foundCats().concat(STRAYS);level=reached;newMaze();rosterAt=0;layout();hud();menu();
+roster=foundCats().concat(REGULARS);level=reached;newMaze();rosterAt=0;layout();hud();menu();
 document.addEventListener('visibilitychange',()=>{held=null;last=performance.now()});
 requestAnimationFrame(tick);
 })();
