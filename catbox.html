@@ -34,6 +34,7 @@
 </style>
 <style>.cf-suggest{display:inline-block;margin:12px 4px 4px;padding:7px 13px;border:2px solid #422746;border-radius:30px;background:#fff36f;color:#422746!important;font:800 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;text-decoration:none!important;text-transform:none;box-shadow:2px 3px 0 #422746;animation:cfwob 2.6s ease-in-out infinite;white-space:nowrap}.cf-suggest:hover,.cf-suggest:focus-visible{animation-duration:.45s}@keyframes cfwob{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}@media(prefers-reduced-motion:reduce){.cf-suggest{animation:none}}</style>
 <style>.cf-home{display:inline-block;margin:0;padding:7px 14px;border:2px solid #422746;border-radius:30px;background:#fffaf1;color:#422746!important;font:800 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.02em;text-decoration:none;box-shadow:2px 3px 0 #422746}.cf-home:hover{background:#fff36f}.cf-homebar{padding:10px 14px 4px;text-align:left;position:relative;z-index:30}.cf-homebar.bottom{text-align:center;padding:18px 14px 26px}</style>
+<style>.cf-more{position:relative;z-index:2;box-sizing:border-box;width:100%;max-width:960px;margin:0 auto;padding:22px 14px 4px;text-align:center;font:800 13px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;text-transform:none}.cf-more b{display:inline-block;margin:0 0 12px;padding:4px 12px;border-radius:8px;background:#422746;color:#fff36f;font-weight:800;transform:rotate(-1.5deg)}.cf-more div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.cf-more div a{display:inline-block;padding:10px 14px;border:2px solid #422746;border-radius:14px;color:#422746!important;font-style:normal;text-decoration:none!important;white-space:nowrap;box-shadow:2px 3px 0 #422746}.cf-more div a:hover,.cf-more div a:focus-visible{transform:translate(-1px,-2px) rotate(-1deg);box-shadow:4px 6px 0 #422746}</style>
 </head>
 <body>
 <div class="wrap">
@@ -79,7 +80,7 @@
       <section class="verdict" id="verdict" aria-live="polite"><h2>🥊 Who’s right?</h2><div class="verdict-choices" id="verdictChoices"></div></section>
       <section class="result-panel" id="resultPanel" aria-live="polite"><h2 id="resultTitle">CASE CLOSED!</h2><p id="resultText"></p><p class="grudge" id="grudgeText"></p><button type="button" class="small-action" id="nextButton">NEXT BOUT →</button></section>
     </section>
-    <div class="below"><p class="scoreline">🎓 <b id="rank">Rookie Referee</b> · <span id="savedCount">0 fights stopped</span> · <span id="doomCount">0 catastrophes</span> · <span id="loveCount">0 weddings</span></p><a href="pizzapizzacat.html" class="mini-btn">🍕 Discover more cats</a></div>
+    <div class="below"><p class="scoreline">🎓 <b id="rank">Rookie Referee</b> · <span id="savedCount">0 fights stopped</span> · <span id="doomCount">0 catastrophes</span> · <span id="loveCount">0 weddings</span></p><span style="display:flex;gap:9px;flex-wrap:wrap"><a href="pizzapizzacat.html" class="mini-btn">🍕 Discover more cats</a><a href="catmaze.html" class="mini-btn">🌿 Lose them in a maze</a></span></div>
     <p style="text-align:center;margin:14px 0 0"><a class="cf-suggest" href="suggestionbox.html">💡 Suggest things. We dare you.</a></p><p class="footnote">A ridiculous part of <a href="index.html">Comical Floof</a>. Featuring characters from <a href="pizzapizzacat.html">Pizza Pizza Cat</a> by <strong>LinaBubble</strong>.</p>
     <ul class="fineprint" id="fineprint"></ul>
   </main>
@@ -87,7 +88,7 @@
 <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
 <dialog class="dialog" id="catsDialog" aria-labelledby="dialogTitle">
   <div class="dialog-head"><h2 id="dialogTitle">🐾 Your cats</h2><button class="close" id="closeDialog" aria-label="Close cat collection">✕</button></div>
-  <div class="dialog-body"><p class="dialog-copy" id="collectionCopy"></p><div class="roster" id="roster"></div><a class="collection-link" href="pizzapizzacat.html">🍕 Find more cats in Pizza Pizza Cat →</a></div>
+  <div class="dialog-body"><p class="dialog-copy" id="collectionCopy"></p><div class="roster" id="roster"></div><a class="collection-link" href="pizzapizzacat.html">🍕 Find more cats in Pizza Pizza Cat →</a><br><a class="collection-link" href="catmaze.html">🌿 Look for them in Cat Maze →</a></div>
 </dialog>
 <script>
 (()=>{'use strict';
@@ -470,6 +471,7 @@ window.addEventListener('resize',updateVisual);
 setAudioUI();scoreUI();fineUI();prepare();
 })();
 </script>
+<div class="cf-more" role="navigation" aria-label="More from Comical Floof"><b>More nonsense, right this way</b><div><a href="catmaze.html" style="background:#e2f5d3">🌿 Cat Maze</a><a href="pizzapizzacat.html" style="background:#fff0cc">🍕 Pizza Pizza Cat</a><a href="whatthestreet.html" style="background:#dff4ff">🗺️ What the Street</a><a href="asscii.html" style="background:#efe6ff">🎭 ASScii</a><a href="quietseasoning.html" style="background:#e6f8ea">🧂 Quiet Seasoning</a><a href="suggestionbox.html" style="background:#e9f7ff">💡 Suggestion Box</a></div></div>
 <div class="cf-homebar bottom"><a class="cf-home" href="index.html">← Back to Comical Floof</a></div>
 </body>
 </html>
